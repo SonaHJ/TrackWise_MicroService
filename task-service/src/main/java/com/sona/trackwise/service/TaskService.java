@@ -1,5 +1,7 @@
 package com.sona.trackwise.service;
 
+import com.sona.trackwise.dto.TaskAttachmentDeleteEvent;
+import com.sona.trackwise.dto.TaskAttachmentRequest;
 import com.sona.trackwise.dto.TaskRequest;
 import com.sona.trackwise.dto.TaskResponse;
 import com.sona.trackwise.entity.*;
@@ -36,7 +38,8 @@ public class TaskService {
     private final TaskRepository taskRepository;
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
-    private final KafkaTemplate<String, TaskResponse> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, List<TaskAttachmentRequest>> kafkaTemplateAttachmentDelete;
 
     public Page<TaskResponse> getAllTasks(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -152,40 +155,60 @@ public class TaskService {
 
                     task.setTitle(taskRequest.getTitle());
                     task.setDescription(taskRequest.getDescription());
-
-                    if (taskRequest.getPriority() != null) {
-                        task.setPriority(taskRequest.getPriority());
-                    }
-                    if (taskRequest.getStatus() != null) {
-                        task.setStatus(taskRequest.getStatus());
-                    }
-
-                    task.setDueDate(taskRequest.getDueDate());
                     task.setStartDate(taskRequest.getStartDate());
                     task.setEstimatedHours(taskRequest.getEstimatedHours());
                     task.setActualHours(taskRequest.getActualHours());
                     task.setAssignedToId(taskRequest.getAssignedToId());
                     task.setTags(taskRequest.getTags());
-                    if (taskRequest.getAttachmentUrls() != null) {
-                            task.getAttachments().removeIf(
-                                    attachment -> !taskRequest.getAttachmentUrls().contains(attachment.getAttachmentUrl())
-                            );
 
-                            // Add only new URLs that are not already in attachments
-                            Set<String> existingUrls = task.getAttachments().stream()
-                                    .map(TaskAttachment::getAttachmentUrl)
-                                    .collect(Collectors.toSet());
-
-                            for (String url : taskRequest.getAttachmentUrls()) {
-                                if (!existingUrls.contains(url)) {
-                                    TaskAttachment attachment = new TaskAttachment();
-                                    attachment.setAttachmentUrl(url);
-                                    attachment.setTask(task);
-                                    task.getAttachments().add(attachment);
-                                }
-                            }
+                    if (taskRequest.getPriority() != null) {
+                        task.setPriority(taskRequest.getPriority());
+                    }
+                    
+                    if (taskRequest.getStatus() != null) {
+                        task.setStatus(taskRequest.getStatus());
                     }
 
+                    task.setDueDate(taskRequest.getDueDate());
+                    
+                    // Handle attachments
+                    if (taskRequest.getAttachmentUrls() != null) {
+                        // Get existing file URLs for comparison
+                        Set<String> existingFileUrls = task.getAttachments().stream()
+                                .map(TaskAttachment::getFileUrl)
+                                .collect(Collectors.toSet());
+
+                        // Remove attachments that are not in the new request
+                        task.getAttachments().removeIf(
+                                attachment -> taskRequest.getAttachmentUrls().stream()
+                                        .noneMatch(req -> req.getFileUrl().equals(attachment.getFileUrl()))
+                        );
+
+                        // Add or update attachments from the request
+                        for (TaskAttachmentRequest attachmentRequest : taskRequest.getAttachmentUrls()) {
+                            // Check if this attachment already exists
+                            boolean attachmentExists = task.getAttachments().stream()
+                                    .anyMatch(att -> att.getFileUrl().equals(attachmentRequest.getFileUrl()));
+
+                            if (!attachmentExists) {
+                                TaskAttachment attachment = new TaskAttachment();
+                                attachment.setFileName(attachmentRequest.getFileName());
+                                attachment.setFileUrl(attachmentRequest.getFileUrl());
+                                attachment.setTask(task);
+                                task.getAttachments().add(attachment);
+                            } else {
+                                // Update existing attachment
+                                TaskAttachment existingAttachment = task.getAttachments().stream()
+                                        .filter(att -> att.getFileUrl().equals(attachmentRequest.getFileUrl()))
+                                        .findFirst()
+                                        .orElseThrow(() -> new EntityNotFoundException("Attachment not found with file URL: " + attachmentRequest.getFileUrl()));
+
+                                existingAttachment.setFileName(attachmentRequest.getFileName());
+                            }
+                        }
+                    }
+                    
+                    // Handle completion status
                     if (taskRequest.getCompleted() != null) {
                         task.setCompleted(taskRequest.getCompleted());
                         if (taskRequest.getCompleted() && task.getCompletedAt() == null) {
@@ -194,12 +217,12 @@ public class TaskService {
                             task.setCompletedAt(null);
                         }
                     }
+                    
                     return taskRepository.save(task).toResponse();
                 })
                 .orElseThrow(() -> new EntityNotFoundException("Task not found with id: " + id));
     }
 
-    @Transactional
     public void deleteTask(Integer id, Integer createdUserId) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Task not found with id: " + id));
@@ -209,13 +232,24 @@ public class TaskService {
         }
         
         taskRepository.delete(task);
+        if(task.getAttachments() != null) {
+            sendToKafkaAttachmentDeleteEvent(Task.fromAttachments(task.getAttachments() ));
+        }
     }
 
-    private void sendToKafka(TaskResponse dto) {
+    private void sendToKafka(TaskResponse taskResponse) {
         Message<TaskResponse> message = MessageBuilder
-                .withPayload(dto)
+                .withPayload(taskResponse)
                 .setHeader(KafkaHeaders.TOPIC, "task-topic")
                 .build();
         kafkaTemplate.send(message);
+    }
+
+    private void sendToKafkaAttachmentDeleteEvent(List<TaskAttachmentRequest> attachments) {
+        Message<List<TaskAttachmentRequest>> message = MessageBuilder
+                .withPayload(attachments)
+                .setHeader(KafkaHeaders.TOPIC, "file-delete-topic")
+                .build();
+        kafkaTemplateAttachmentDelete.send(message);
     }
 }

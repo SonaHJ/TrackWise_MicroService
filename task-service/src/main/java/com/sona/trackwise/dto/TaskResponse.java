@@ -33,7 +33,7 @@ public class TaskResponse {
     private Double actualHours;
     private Integer assignedToId;
     private String tags;
-    private List<String> attachmentUrls;
+    private List<TaskAttachmentRequest> attachmentUrls;
     private Boolean completed;
     private LocalDateTime completedAt;
     private LocalDateTime createdAt;

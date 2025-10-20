@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "storage-test-475321",
+  "private_key_id": "26fb967e56aed965793e695df4ba1064051e2d45",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCq09X/2BmE+GWy\nKqBsxwlNbqdm1B+DQzV2iixg17v3rR9umwHVliakAOzIMUGi1UT0tW1zAmJjhVfx\nVUAjhMigjr2/RuJbCB0CymR3JP8CgXiC6iU2Gw9JiC8eg3MXIR4TSotpPV9RaP2F\nh4pFTVGrnAf2+KgCaROHWQdRYQEdslVEGmLemp1T0g+TyqFJP5ka0HXnboYNItJC\nJ2WBkJzYmsP49CGZdv54r9HoCs9jNP/onU1qYMg6AGoH8diWU34y3PTz7rRGAKkA\nsMMQb3bDP0Ab2/8BSrVHVf9xt0/WFLHdQZkz1UvouSNwCuBMkhNEdGoG1325ImbD\nvk7dvLv5AgMBAAECggEAAxrRyEI+F364wXPZIdT9wCqnT/0BvB3h+D8zZoixPcOH\nn1fhoQdHOUKbixlrFRmtdMmh3T3hOigTpLsdDPA2QcXKYNI53bfwaAsz5370hBAE\nl9OH3NuBy/81xQcUVcqoLGdV0JI5G+aNugowOwl4VydBNU3IZu/QNyzo70OVNLwQ\nBY0V7Rg5u/z2a48LH35ySIsaYiYrmEJDWgmzxAgIKuDdayl/+8RosMKhvmXFyG8J\nQmWH+CMk1TVV5cE5w/dhwfYGzHDy2FGJH13ogwsLTN+NEfahChSM0FbSbWBtuzP3\nkC8rjZ9B3tq0B19KfMTBe24KN2W04IGQO7iuuegAoQKBgQDhNpPaMroohp4+DY/y\nohyb2IEMZUyhfBkeIjeXu2F4fyfw5M+OmGtmTIobHVCwaRBE0D790vHWU0rxjopQ\nNHws6SbuRwpduOYxzAu+1BXRk+tNgnACV2O8FZT2wV+3B4vGTWN7QmQMx9OUtxxz\nlFcuFQBfr74yxzLYqkmuxjFN4QKBgQDCLgJxGT1rmDVelvljIFaXfsgbaQdTBnhW\nmHFxymsrkZA0g3arm+ubXCPi5gTLdkzhQimFviYejmuDrz41n1uikAKk3ZKUOvmK\nmLYhBNx1n8O4PqC5GyW6DsXknqRa2pTmDIbHxt/oFm4jpdCpQukXD7GVmM0Y7ga3\nHYfDxuZBGQKBgQCuuaYZyfNNj6tjXyhHyOfDLURpdonuWxYtn8Rbrp+fWZ+GMC6r\nZaslUcpv4N2CD/D0QlAsoqTHcBWbtMewFBgmy7hNcsYjElldVv3hzi8jSsxqdQEr\nf9s7x86rZjk5CdyyO8YrkcWHeNy46xtivDqq4NZKZlF8mbjkCbFirBcCYQKBgFs0\n/0KeZ2IlcVQHuAYeh23LSDTPxXfy/w01t3uKZ4JkcgaohVIf/6/OvLBz+GaVH5Fi\n4VwHr6IEpW2KH79SJdmaqRNFW/cyKEo4Zrvlq6O4MldVW2r23GajT8KN3YcrSmsw\nERK/UCaUepFV7kfCvPdvEKvCxPtjulXCkiWcRETpAoGBAKzYQNCML9XqO25wZ1XS\n1P3aAOqxQ7UvKs5MmYSQ+5udlysR3pF/v+K3S2bCnYN3LnBzo8F28As5pSw0UAzq\nYa+y2S/AJWDQWox/mjkVKem/7F2pRVHBgq2n64iqcy5xBu0z/AUiKrglG3BosYph\naywTiqj9rFCm7Nn0jKMPJChY\n-----END PRIVATE KEY-----\n",
+  "client_email": "trackwise-storage-sa@storage-test-475321.iam.gserviceaccount.com",
+  "client_id": "103762546980520610708",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/trackwise-storage-sa%40storage-test-475321.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

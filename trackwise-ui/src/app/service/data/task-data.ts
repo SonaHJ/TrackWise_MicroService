@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { FileInfo } from '../storage/storageservice';
 
 @Injectable({
   providedIn: 'root'
@@ -122,7 +123,7 @@ export default interface TaskInfo {
   assignedTo?: string;
   assignedToId?: number;
   tags?: string;
-  attachmentUrls?: string[];
+  attachmentUrls?: FileInfo[];
 
   completed: boolean;
   completedAt?: string;

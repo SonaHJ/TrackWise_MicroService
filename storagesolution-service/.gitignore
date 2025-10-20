@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Ignore specific file
+storage-test-475321-26fb967e56ae.json
+

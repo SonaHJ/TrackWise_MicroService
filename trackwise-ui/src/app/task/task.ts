@@ -4,7 +4,7 @@ import TaskInfo, { Category, Subcategory, TaskData } from '../service/data/task-
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Userinfo, Users } from '../service/userdata/userinfo';
-import { Storageservice } from '../service/storage/storageservice';
+import { FileInfo, Storageservice } from '../service/storage/storageservice';
 
 @Component({
   selector: 'app-task',
@@ -213,66 +213,71 @@ export class Task implements OnInit {
   }
 
   uploadFiles(): void {
-    if (this.selectedFiles.length === 0) {
-      alert('Please select files to upload.');
-      return;
-    }
-
-    const formData = new FormData();
-    this.selectedFiles.forEach(file => formData.append('files', file));
-    formData.append('isGoogleStorage', this.isGoogleStorage.toString());
-
-    this.storageservice.uploadFiles(formData).subscribe({
-      next: (response) => {
-        console.log('Files uploaded successfully:', response);
-
-        const newUrls = response
-          .filter(file => file.fileUrl)
-          .map(file => file.fileUrl);
-
-        const existingUrls = this.taskInfo().attachmentUrls ?? [];
-
-        const updatedUrls = [
-          ...existingUrls,
-          ...newUrls.filter(url => !existingUrls.includes(url))
-        ];
-
-        this.taskInfo.update(task => ({
-          ...task,
-          attachmentUrls: updatedUrls
-        }));
-
-        console.log('Updated uploaded URLs:', this.taskInfo().attachmentUrls);
-
-        this.selectedFiles = [];
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('File upload failed:', err);
-      }
-    });
+  if (this.selectedFiles.length === 0) {
+    alert('Please select files to upload.');
+    return;
   }
+
+  const formData = new FormData();
+  this.selectedFiles.forEach(file => formData.append('files', file));
+  formData.append('isGoogleStorage', this.isGoogleStorage.toString());
+
+  this.storageservice.uploadFiles(formData).subscribe({
+    next: (response: FileInfo[]) => {
+      console.log('Files uploaded successfully:', response);
+
+      const existingFiles = this.taskInfo().attachmentUrls ?? [];
+
+      // Avoid duplicates based on fileUrl
+      const newFiles = response.filter(
+        newFile => !existingFiles.some(existing => existing.fileUrl === newFile.fileUrl)
+      );
+
+      const updatedUrls: FileInfo[] = [...existingFiles, ...newFiles];
+
+      this.taskInfo.update(task => ({
+        ...task,
+        attachmentUrls: updatedUrls
+      }));
+
+      console.log('Updated uploaded URLs:', this.taskInfo().attachmentUrls);
+
+      this.selectedFiles = [];
+      this.cdr.detectChanges();
+    },
+    error: (err) => {
+      console.error('File upload failed:', err);
+    }
+  });
+}
 
   removeUploadedFile(url: string): void {
-    console.log('Removing uploaded file:', url);
-    const filename = this.getFileNameFromUrl(url);
-    if (!filename) return;
+  console.log('Removing uploaded file:', url);
 
-    this.storageservice.deleteFile(filename, this.isGoogleStorageUrl(url)).subscribe({
-      next: () => {
-        this.taskInfo.update(task => ({
-          ...task,
-          attachmentUrls: (task.attachmentUrls ?? []).filter(existingUrl => existingUrl !== url)
-        }));
-        console.log('Updated attachmentUrls:', this.taskInfo().attachmentUrls);
-      },
+  const filename = this.getFileNameFromUrl(url);
+  if (!filename) return;
 
-      error: (err) => {
-        console.error('Error deleting file:', err);
-      }
-    });
-    this.cdr.detectChanges();
-  }
+  const isGCS = this.isGoogleStorageUrl(url);
+
+  this.storageservice.deleteFile(filename, isGCS).subscribe({
+    next: () => {
+      this.taskInfo.update(task => ({
+        ...task,
+        attachmentUrls: (task.attachmentUrls ?? []).filter(file => file.fileUrl !== url)
+      }));
+
+      console.log('Updated attachmentUrls:', this.taskInfo().attachmentUrls);
+    },
+
+    error: (err) => {
+      console.error('Error deleting file:', err);
+    }
+  });
+
+  // This is optional — might not be necessary if signals are triggering change detection
+  this.cdr.detectChanges();
+}
+
   getFileNameFromUrl(url: string): string {
     try {
       if (this.isGoogleStorageUrl(url)) {

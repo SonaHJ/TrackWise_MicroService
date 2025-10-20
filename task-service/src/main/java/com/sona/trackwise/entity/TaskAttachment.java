@@ -17,6 +17,12 @@ public class TaskAttachment {
     @JoinColumn(name = "task_id")
     private Task task;
 
-    @Column(name = "attachment_url")
-    private String attachmentUrl;
+    @Column(name = "file_name")
+    private String fileName;
+
+    @Column(name = "file_url")
+    private String fileUrl;
+
+    @Column(name = "signed_file_url")
+    private String signedFileUrl;
 }

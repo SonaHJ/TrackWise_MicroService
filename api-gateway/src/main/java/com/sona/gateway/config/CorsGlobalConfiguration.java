@@ -33,7 +33,6 @@ public class CorsGlobalConfiguration {
                 ServerHttpResponse response = ctx.getResponse();
                 HttpHeaders headers = response.getHeaders();
 
-                // ✅ Use `set`, NOT `add`
                 headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, ALLOWED_ORIGIN);
                 headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, ALLOWED_METHODS);
                 headers.set(HttpHeaders.ACCESS_CONTROL_MAX_AGE, MAX_AGE);

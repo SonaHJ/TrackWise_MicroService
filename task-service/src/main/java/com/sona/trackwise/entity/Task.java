@@ -1,5 +1,6 @@
 package com.sona.trackwise.entity;
 
+import com.sona.trackwise.dto.TaskAttachmentRequest;
 import com.sona.trackwise.dto.TaskRequest;
 import com.sona.trackwise.dto.TaskResponse;
 import jakarta.persistence.*;
@@ -82,8 +83,11 @@ public class Task {
     private LocalDateTime updatedAt;
 
     public TaskResponse toResponse() {
-        List<String> attachmentUrls = this.attachments.stream()
-                .map(TaskAttachment::getAttachmentUrl)
+        List<TaskAttachmentRequest> attachments = this.attachments.stream()
+                .map(attachment -> TaskAttachmentRequest.builder()
+                        .fileName(attachment.getFileName())
+                        .fileUrl(attachment.getFileUrl())
+                        .build())
                 .collect(Collectors.toList());
 
         return TaskResponse.builder()
@@ -98,12 +102,12 @@ public class Task {
                 .priority(this.priority)
                 .status(this.status)
                 .dueDate(this.dueDate)
+                .attachmentUrls(attachments)
                 .startDate(this.startDate)
                 .estimatedHours(this.estimatedHours)
                 .actualHours(this.actualHours)
                 .assignedToId(this.assignedToId)
                 .tags(this.tags)
-                .attachmentUrls(attachmentUrls) // <- use list here
                 .completed(this.completed)
                 .completedAt(this.completedAt)
                 .createdAt(this.createdAt)
@@ -132,13 +136,24 @@ public class Task {
         task.getAttachments().clear();
 
         if (request.getAttachmentUrls() != null) {
-            for (String url : request.getAttachmentUrls()) {
+            for (TaskAttachmentRequest attachmentRequest : request.getAttachmentUrls()) {
                 TaskAttachment attachment = new TaskAttachment();
-                attachment.setAttachmentUrl(url);
+                attachment.setFileName(attachmentRequest.getFileName());
+                attachment.setFileUrl(attachmentRequest.getFileUrl());
+                //attachment.setSignedFileUrl(attachmentRequest.getSignedFileUrl());
                 attachment.setTask(task);  // set back-reference
                 task.getAttachments().add(attachment);
             }
         }
         return task;
+    }
+
+    public static List<TaskAttachmentRequest> fromAttachments(List<TaskAttachment> attachments) {
+        return attachments.stream()
+                .map(attachment -> TaskAttachmentRequest.builder()
+                        .fileName(attachment.getFileName())
+                        .fileUrl(attachment.getFileUrl())
+                        .build())
+                .collect(Collectors.toList());
     }
 }

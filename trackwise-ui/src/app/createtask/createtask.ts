@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Loginservice, UserProfile } from '../service/loginservice';
 import { Userinfo, Users } from '../service/userdata/userinfo';
-import { Storageservice } from '../service/storage/storageservice';
+import { FileInfo, Storageservice } from '../service/storage/storageservice';
 
 @Component({
   selector: 'app-createtask',
@@ -108,6 +108,14 @@ export class Createtask {
 
   cancel(): void {
     this.router.navigate(['/task']);
+    if (this.taskInfo.attachmentUrls && this.taskInfo.attachmentUrls.length > 0) {
+      this.taskInfo.attachmentUrls.forEach(fileInfo => {
+        const filename = this.getFileNameFromUrl(fileInfo.fileName);
+        if (filename) {
+          this.storageservice.deleteFile(filename, this.isGoogleStorageUrl(fileInfo.fileUrl)).subscribe({});
+        }
+      });
+    }
   }
 
   onCategoryChange(categoryId: number | null): void {
@@ -147,57 +155,58 @@ export class Createtask {
   }
 
   uploadFiles(): void {
-    if (this.selectedFiles.length === 0) {
-      alert('Please select files to upload.');
-      return;
-    }
-
-    const formData = new FormData();
-    this.selectedFiles.forEach(file => formData.append('files', file));
-    formData.append('isGoogleStorage', this.isGoogleStorage.toString());
-
-    this.storageservice.uploadFiles(formData).subscribe({
-      next: (response) => {
-        console.log('Files uploaded successfully:', response);
-
-        const newUrls = response
-          .filter(file => file.fileUrl)
-          .map(file => file.fileUrl);
-
-        const existingUrls = this.taskInfo.attachmentUrls ?? [];
-
-        this.taskInfo.attachmentUrls = [
-          ...existingUrls,
-          ...newUrls.filter(url => !existingUrls.includes(url))
-        ];
-        console.log('Updated uploaded URLs:', this.taskInfo.attachmentUrls);
-
-        this.selectedFiles = [];
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('File upload failed:', err);
-      }
-    });
+  if (this.selectedFiles.length === 0) {
+    alert('Please select files to upload.');
+    return;
   }
+
+  const formData = new FormData();
+  this.selectedFiles.forEach(file => formData.append('files', file));
+  formData.append('isGoogleStorage', this.isGoogleStorage.toString());
+
+  this.storageservice.uploadFiles(formData).subscribe({
+    next: (response: FileInfo[]) => {
+      console.log('Files uploaded successfully:', response);
+
+      const existingUrls = this.taskInfo.attachmentUrls ?? [];
+
+      // Filter out duplicates based on fileUrl
+      const newFiles: FileInfo[] = response.filter(
+        newFile => !existingUrls.some(existing => existing.fileUrl === newFile.fileUrl)
+      );
+
+      this.taskInfo.attachmentUrls = [...existingUrls, ...newFiles];
+
+      console.log('Updated uploaded attachments:', this.taskInfo.attachmentUrls);
+
+      this.selectedFiles = [];
+      this.cdr.detectChanges();
+    },
+    error: (err) => {
+      console.error('File upload failed:', err);
+    }
+  });
+}
 
   removeUploadedFile(url: string): void {
-    console.log('Removing uploaded file:', url);
-    const filename = this.getFileNameFromUrl(url);
-    if (!filename) return;
+  console.log('Removing uploaded file:', url);
 
-    this.storageservice.deleteFile(filename, this.isGoogleStorageUrl(url)).subscribe({
-      next: () => {
-        this.taskInfo.attachmentUrls = (this.taskInfo.attachmentUrls ?? []).filter(existingUrl => existingUrl !== url);
-        console.log('Updated attachmentUrls:', this.taskInfo.attachmentUrls);
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('Error deleting file:', err);
-      }
-    });
-    this.cdr.detectChanges();
-  }
+  const filename = this.getFileNameFromUrl(url);
+  if (!filename) return;
+
+  const isGCS = this.isGoogleStorageUrl(url);
+
+  this.storageservice.deleteFile(filename, isGCS).subscribe({
+    next: () => {
+      this.taskInfo.attachmentUrls = (this.taskInfo.attachmentUrls ?? []).filter(file => file.fileUrl !== url);
+      console.log('Updated attachmentUrls:', this.taskInfo.attachmentUrls);
+      this.cdr.detectChanges();
+    },
+    error: (err) => {
+      console.error('Error deleting file:', err);
+    }
+  });
+}
 
 
   getFileNameFromUrl(url: string): string {

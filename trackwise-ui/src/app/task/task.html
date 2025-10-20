@@ -150,23 +150,22 @@
         <div *ngIf="taskInfo().attachmentUrls?.length" class="mb-3">
           <label class="form-label">Uploaded Files:</label>
           <ul class="list-group">
-            <li *ngFor="let url of taskInfo().attachmentUrls"
+            <li *ngFor="let file of taskInfo().attachmentUrls"
               class="list-group-item d-flex justify-content-between align-items-center">
-              <a [href]="url" target="_blank">{{ getFileNameFromUrl(url) }}</a>
-              <span *ngIf="isGoogleStorageUrl(url)" class="badge bg-primary">GCS</span>
-              <span *ngIf="!isGoogleStorageUrl(url)" class="badge bg-secondary">Local</span>
-              <button type="button" class="btn btn-sm btn-danger" (click)="removeUploadedFile(url)">❌</button>
+              <a [href]="file.fileUrl" target="_blank">{{ getFileNameFromUrl(file.fileUrl) }}</a>
+              <span *ngIf="isGoogleStorageUrl(file.fileUrl)" class="badge bg-primary">GCS</span>
+              <span *ngIf="!isGoogleStorageUrl(file.fileUrl)" class="badge bg-secondary">Local</span>
+              <button type="button" class="btn btn-sm btn-danger" (click)="removeUploadedFile(file.fileUrl)">❌</button>
             </li>
           </ul>
         </div>
 
-
         <!-- Action Buttons (Edit Mode) -->
         <div class="text-end">
           <button type="button" class="btn btn-primary" (click)="uploadFiles()"
-                        [disabled]="!selectedFiles || selectedFiles.length === 0">
-                        Upload Files
-                    </button>
+            [disabled]="!selectedFiles || selectedFiles.length === 0">
+            Upload Files
+          </button>
           <button type="submit" class="btn btn-primary" [disabled]="taskForm.invalid">💾 Save</button>
           <button type="button" class="btn btn-secondary ms-2" (click)="cancelEdit()">❌ Cancel</button>
         </div>
@@ -228,15 +227,25 @@
               <label class="form-label fw-bold">Assigned To:</label>
               <p class="form-control-plaintext">{{ task.assignedTo }}</p>
             </div>
+
             <div class="col-12 mb-3">
-              <label class="form-label fw-bold">Attachment:</label>
+              <label class="form-label fw-bold">Attachments:</label>
               <p class="form-control-plaintext">
-                <a *ngIf="task.attachmentUrls" [href]="task.attachmentUrls" target="_blank">
-                  {{ task.attachmentUrls }}
-                </a>
-                <span *ngIf="!task.attachmentUrls">None</span>
+                <ng-container *ngIf="task.attachmentUrls?.length">
+                  <ul class="list-unstyled mb-0">
+                    <li *ngFor="let file of task.attachmentUrls">
+                      <a [href]="file.signedFileUrl || file.fileUrl" target="_blank">
+                        {{ file.fileName }}
+                      </a>
+                    </li>
+                  </ul>
+                </ng-container>
+                <ng-template #noAttachments>
+                  <span>None</span>
+                </ng-template>
               </p>
             </div>
+
           </div>
 
           <!-- Action Buttons (View Mode) -->

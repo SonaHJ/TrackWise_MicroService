@@ -75,9 +75,7 @@ public class GoogleCloudStorageService implements FilesStorageService{
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("File cannot be null or empty");
         }
-
-        String originalFilename = file.getOriginalFilename();
-        String fileName = UUID.randomUUID() + "_" + originalFilename;
+        String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
 
         BlobId blobId = BlobId.of(bucketName, fileName);
         BlobInfo blobInfo = BlobInfo.newBuilder(blobId)
@@ -86,7 +84,7 @@ public class GoogleCloudStorageService implements FilesStorageService{
 
         storage.create(blobInfo, file.getBytes());
         String publicUrl = String.format("https://storage.googleapis.com/%s/%s", bucketName, fileName);
-        return new FileResponse(originalFilename, publicUrl, getSignedUrl(fileName).toString());
+        return new FileResponse(fileName, publicUrl, getSignedUrl(fileName).toString());
     }
 
     @Override

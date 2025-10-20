@@ -1,5 +1,6 @@
 package com.sona.trackwise.dto;
 
+import com.sona.trackwise.entity.TaskAttachment;
 import com.sona.trackwise.entity.TaskPriority;
 import com.sona.trackwise.entity.TaskStatus;
 import jakarta.validation.constraints.NotBlank;
@@ -8,6 +9,7 @@ import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -27,7 +29,7 @@ public class TaskRequest {
     private Double actualHours;
     private Integer assignedToId;
     private String tags;
-    private List<String> attachmentUrls;
+    private List<TaskAttachmentRequest> attachmentUrls = new ArrayList<>();
     private Boolean completed;
     private LocalDateTime completedAt;
     private LocalDateTime createdAt;
