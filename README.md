@@ -1,7 +1,5 @@
 # TrackWise Microservices Architecture
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
 TrackWise is a comprehensive microservices-based application with both frontend and backend services, designed for efficient task tracking and management.
 
 ## Architecture Overview
@@ -70,7 +68,7 @@ sequenceDiagram
     deactivate E
 
     %% User Registration Flow
-    UI->>G: POST /api/register (user details)
+    UI->>G: POST register (user details)
     G->>US: Forward registration
     US->>DB_User: Save user details
     DB_User-->>US: User created
@@ -78,7 +76,7 @@ sequenceDiagram
     G-->>UI: Registration successful
 
     %% User Login Flow
-    UI->>G: POST /api/login (credentials)
+    UI->>G: POST login (credentials)
     G->>US: Forward login
     US->>DB_User: Validate credentials
     alt Valid credentials
@@ -91,7 +89,7 @@ sequenceDiagram
     end
 
     %% Get Tasks Flow
-    UI->>G: GET /api/tasks (with JWT)
+    UI->>G: GET tasks (with JWT)
     G->>US: Validate JWT
     alt JWT valid
         G->>TS: Get tasks
@@ -104,7 +102,7 @@ sequenceDiagram
     end
 
     %% Create Task with File Attachment
-    UI->>G: POST /api/tasks (with file + JWT)
+    UI->>G: POST tasks (with file + JWT)
     G->>US: Validate JWT
     alt JWT valid
         G->>TS: Create task
@@ -177,12 +175,10 @@ sequenceDiagram
 
 ---
 
-## 🚀 Getting Started
-
 ### Prerequisites
 
 * Java 21+ (for backend services)
-* Angular 20 (for frontend)
+* Angular (for frontend)
 * H2-Console (For Task DB)
 * SQL Server (For User DB)
 * Kafka (For Event Driven Architecture)
