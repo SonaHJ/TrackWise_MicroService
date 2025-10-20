@@ -2,9 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-TrackWise is a comprehensive microservices-based application with both frontend and backend services, designed for efficient resource tracking and management.
+TrackWise is a comprehensive microservices-based application with both frontend and backend services, designed for efficient task tracking and management.
 
-## 🏗️ Architecture Overview
+## Architecture Overview
 
 TrackWise follows a microservices architecture with the following components:
 
@@ -13,8 +13,7 @@ TrackWise follows a microservices architecture with the following components:
 1. **API Gateway** (`/api-gateway`)
    - Single entry point for all client requests
    - Request routing and load balancing
-   - Authentication and authorization
-   - Rate limiting and circuit breaking
+   - Authentication
 
 2. **Eureka Server** (`/eureka-server`)
    - Service registry and discovery
@@ -22,32 +21,31 @@ TrackWise follows a microservices architecture with the following components:
    - Service health monitoring
 
 3. **User Service** (`/user-service`)
-   - User authentication and authorization
+   - User authentication
    - User profile management
-   - Role-based access control
 
 4. **Task Service** (`/task-service`)
    - Task creation and management
    - Task assignment and tracking
-   - Task status updates
+   - Task status updates - sending events
 
 5. **Storage Solution Service** (`/storagesolution-service`)
    - File upload and management
    - Document storage and retrieval
-   - Asset versioning
+   - Migrating files from DB to GCS
 
 6. **Notification Service** (`/notification-service`)
    - Real-time notifications
-   - Email/SMS alerts
-   - In-app messaging
+   - Sending mail based on Kafka events
 
 ### Frontend
 
 1. **TrackWise UI** (`/trackwise-ui`)
-   - Modern React.js based user interface
-   - Responsive design for all devices
-   - Real-time updates using WebSockets
-   - Interactive dashboards and reporting
+   - Modern Angular based user interface
+
+---
+
+## Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -132,109 +130,88 @@ sequenceDiagram
     G->>E: Discover service
     E-->>G: Return service instance
     G->>Service: Forward request
-```
+````
+
+---
+
+## Description of the Sequence Flow
+
+### User Login/Registration:
+
+* User enters credentials on the UI.
+* UI sends login/register request to **API Gateway**.
+* Gateway forwards the request *without authentication* to **User Service**.
+* User Service validates credentials.
+
+    * If valid, returns a JWT token.
+    * If invalid, returns an error message.
+* UI displays tasks if login is successful.
+
+### Fetching Tasks:
+
+* UI sends request to API Gateway with JWT token.
+* Gateway authenticates the token.
+* Gateway forwards the request to **Task Service**.
+* Task Service returns the list of tasks.
+
+### Creating a New Task with Attachments:
+
+* UI submits a new task creation request with attached file(s).
+* For each file:
+
+    * UI uploads file to **Storage Service** (Google Cloud Storage).
+    * Storage Service stores the file, sends upload event (via Kafka), and returns metadata (attachment URL).
+* UI sends task creation request (including attachment metadata) to API Gateway.
+* Gateway authenticates and forwards the request to Task Service.
+* Task Service creates the task, associates attachment URLs.
+* Task Service publishes notifications (via Kafka) for:
+
+    * The user who created the task.
+    * The user assigned to the task.
+* Notification Service consumes notification events from Kafka and sends emails accordingly.
+
+### Service Discovery:
+
+* All microservices (Gateway, User Service, Task Service, Notification Service, Storage Service) register themselves with **Eureka**.
+* Services discover each other through Eureka for load balancing and routing.
+
+---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Java 17+ (for backend services)
-- Node.js 16+ (for frontend)
-- npm 8+ or yarn
-- Docker & Docker Compose (for containerization)
-- MongoDB (or use Docker to run a containerized version)
-- Eureka Server (for service discovery)
+* Java 21+ (for backend services)
+* Angular 20 (for frontend)
+* H2-Console (For Task DB)
+* SQL Server (For User DB)
+* Kafka (For Event Driven Architecture)
+* Google Cloud Storage (For File Storage)
+  * create project, bucket and service account
+* Eureka Server (for service discovery)
 
-## 🛠️ Installation
+---
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/TrackWise_MicroService.git
-   cd TrackWise_MicroService
-   ```
+##  Configuration
 
-2. Start the infrastructure (MongoDB, Eureka Server, etc.):
-   ```bash
-   docker-compose up -d
-   ```
+Each service has its own `application.yml` for configuration. 
 
-3. Build and run services:
-   ```bash
-   # Build all services
-   ./mvnw clean install
-   
-   # Or build individual services
-   cd service-name
-   ./mvnw spring-boot:run
-   ```
+Common configurations include:
 
-4. Start the frontend:
-   ```bash
-   cd trackwise-ui
-   npm install
-   npm start
-   ```
+* Database connections
+* Service ports
+* Eureka server URL
+* JWT secret keys
+* External service endpoints
 
-## 🔧 Configuration
+---
 
-Each service has its own `application.yml` or `application.properties` for configuration. Common configurations include:
-
-- Database connections
-- Service ports
-- Eureka server URL
-- JWT secret keys
-- External service endpoints
-
-## 🌐 API Documentation
+## API Documentation
 
 API documentation is available through Swagger UI for each service:
-- API Gateway: `http://localhost:8080/swagger-ui.html`
-- User Service: `http://localhost:8081/swagger-ui.html`
-- Task Service: `http://localhost:8082/swagger-ui.html`
-- (Update ports as per your configuration)
 
-## 🧪 Testing
+* User Service: `http://localhost:8080/swagger-ui.html`
+* Task Service: `http://localhost:8081/swagger-ui.html`
+* Storage Solution Service: `http://localhost:8085/swagger-ui.html`
 
-Run tests for each service:
-```bash
-# For backend services
-./mvnw test
-
-# For frontend
-cd trackwise-ui
-npm test
-```
-
-## 🚀 Deployment
-
-### Using Docker
-```bash
-# Build all services
-docker-compose build
-
-# Start all services
-docker-compose up -d
-```
-
-### Kubernetes
-Kubernetes deployment files are available in the `k8s/` directory of each service.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- [Spring Boot](https://spring.io/projects/spring-boot)
-- [React](https://reactjs.org/)
-- [MongoDB](https://www.mongodb.com/)
-- [Docker](https://www.docker.com/)
-- [Netflix Eureka](https://github.com/Netflix/eureka)
+---
