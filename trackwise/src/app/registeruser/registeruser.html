@@ -1,0 +1,17 @@
+<h1>Register</h1>
+
+<div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+<div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+
+<form (ngSubmit)="register()">
+  <label>Username:</label>
+  <input type="text" [(ngModel)]="registerRequest.username" name="username" required class="form-control" />
+
+  <label>Email:</label>
+  <input type="email" [(ngModel)]="registerRequest.email" name="email" required class="form-control" />
+
+  <label>Password:</label>
+  <input type="password" [(ngModel)]="registerRequest.password" name="password" required class="form-control" />
+
+  <button type="submit" class="btn btn-primary mt-2">Register</button>
+</form>

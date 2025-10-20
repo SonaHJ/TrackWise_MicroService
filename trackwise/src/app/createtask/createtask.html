@@ -1,0 +1,184 @@
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">📝 Create New Task</h3>
+        </div>
+
+        <div class="card-body">
+            <form (ngSubmit)="saveTask()" #taskForm="ngForm" novalidate>
+                <!-- General error alert -->
+                <div class="alert alert-danger" *ngIf="taskForm.invalid && taskForm.submitted">
+                    Please fill in all required fields before submitting.
+                </div>
+
+                <div class="row">
+                    <!-- Title -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="title" required [(ngModel)]="taskInfo.title"
+                            #title="ngModel" />
+                        <div class="text-danger" *ngIf="title.invalid && title.touched">Task title is required.</div>
+                    </div>
+
+                    <!-- User ID (display only) -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Created By</label>
+                        <input type="text" class="form-control" [value]="currentUser?.username" disabled />
+                    </div>
+
+                    <!-- Hidden User ID -->
+                    <input type="hidden" name="createdUserId" [(ngModel)]="taskInfo.createdUserId" />
+
+                    <!-- Description -->
+                    <div class="col-12 mb-3">
+                        <label class="form-label">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="description" rows="3" required
+                            [(ngModel)]="taskInfo.description" #description="ngModel"></textarea>
+                        <div class="text-danger" *ngIf="description.invalid && description.touched">Description is
+                            required.</div>
+                    </div>
+                </div> <!-- ✅ End outer row -->
+
+                <!-- Category and Subcategory -->
+                <div class="row">
+                    <!-- Category -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Category <span class="text-danger">*</span></label>
+                        <select class="form-select" name="categoryId" required [(ngModel)]="taskInfo.categoryId"
+                            (change)="onCategoryChange(taskInfo.categoryId)" #categoryId="ngModel">
+                            <option [ngValue]="null" disabled>Select Category</option>
+                            <option *ngFor="let cat of categories" [ngValue]="cat.categoryId">{{ cat.name }}</option>
+                        </select>
+                        <div class="text-danger" *ngIf="categoryId.invalid && categoryId.touched">Category is required.
+                        </div>
+                    </div>
+
+                    <!-- Subcategory -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Subcategory <span class="text-danger">*</span></label>
+                        <select class="form-select" name="subcategoryId" required [(ngModel)]="taskInfo.subcategoryId"
+                            #subcategoryId="ngModel">
+                            <option [ngValue]="null" disabled>Select Subcategory</option>
+                            <option *ngFor="let subcat of subcategories" [ngValue]="subcat.subcategoryId">{{ subcat.name
+                                }}</option>
+                        </select>
+                        <div class="text-danger" *ngIf="subcategoryId.invalid && subcategoryId.touched">Subcategory is
+                            required.</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Priority -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Priority <span class="text-danger">*</span></label>
+                        <select class="form-select" name="priority" required [(ngModel)]="taskInfo.priority"
+                            #priority="ngModel">
+                            <option value="" disabled>Select Priority</option>
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                        </select>
+                        <div class="text-danger" *ngIf="priority.invalid && priority.touched">Priority is required.
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status" [(ngModel)]="taskInfo.status">
+                            <option value="TODO">To Do</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="DONE">Done</option>
+                        </select>
+                    </div>
+
+                    <!-- Start Date 
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-control" name="startDate" [(ngModel)]="taskInfo.startDate" />
+                    </div> -->
+
+                    <!-- Due Date -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-control" name="dueDate" [(ngModel)]="taskInfo.dueDate" />
+                    </div>
+
+                    <!-- Estimated Hours 
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Estimated Hours</label>
+                        <input type="number" class="form-control" name="estimatedHours"
+                            [(ngModel)]="taskInfo.estimatedHours" step="0.1" />
+                    </div>
+
+                    Actual Hours
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Actual Hours</label>
+                        <input type="number" class="form-control" name="actualHours" [(ngModel)]="taskInfo.actualHours"
+                            step="0.1" />
+                    </div>-->
+
+                    <!-- Assigned To -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Assigned To</label>
+                        <select class="form-select" name="assignedTo" [(ngModel)]="taskInfo.assignedToId">
+                            <option *ngFor="let user of userList" [value]="user.id">{{ user.username }}</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fileUpload" class="form-label">Upload Attachments</label>
+                        <input type="file" id="fileUpload" class="form-control" (change)="onFileSelected($event)"
+                            multiple />
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="isGoogleStorage"
+                            [(ngModel)]="isGoogleStorage" name="isGoogleStorage" />
+                        <label for="isGoogleStorage" class="form-check-label">
+                            Store in Google Cloud Storage
+                        </label>
+                    </div>
+
+                    <!-- List of selected files with remove option -->
+                    <div *ngIf="selectedFiles?.length" class="mb-3">
+                        <label class="form-label">Selected Files:</label>
+                        <ul class="list-group">
+                            <li *ngFor="let file of selectedFiles; let i = index"
+                                class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ file.name }}
+                                <button type="button" class="btn btn-sm btn-danger" (click)="removeFile(i)">❌</button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div *ngIf="taskInfo.attachmentUrls?.length" class="mb-3">
+                        <label class="form-label">Uploaded Files:</label>
+                        <ul class="list-group">
+                            <li *ngFor="let url of taskInfo.attachmentUrls"
+                                class="list-group-item d-flex justify-content-between align-items-center">
+                                <a [href]="url" target="_blank">{{ getFileNameFromUrl(url) }}</a>
+                                <span *ngIf="isGoogleStorageUrl(url)" class="badge bg-primary">GCS</span>
+                                <span *ngIf="!isGoogleStorageUrl(url)" class="badge bg-secondary">Local</span>
+                                <button type="button" class="btn btn-sm btn-danger"
+                                    (click)="removeUploadedFile(url)">❌</button>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-end">
+                    <button type="button" class="btn btn-primary" (click)="uploadFiles()"
+                        [disabled]="!selectedFiles || selectedFiles.length === 0">
+                        Upload Files
+                    </button>
+
+                    <button type="submit" class="btn btn-success" [disabled]="taskForm.invalid">💾 Save Task</button>
+                    <button type="button" class="btn btn-secondary ms-2" (click)="cancel()">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

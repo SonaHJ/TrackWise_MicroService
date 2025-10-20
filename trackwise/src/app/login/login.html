@@ -1,0 +1,22 @@
+<h1>Login!</h1>
+
+<div class="container">
+
+  <!-- Error Message -->
+  <div *ngIf="isInvalidLogin" class="alert alert-warning">
+    {{ errormsg || 'Invalid login!' }}<br>
+    New here? <a routerLink="/register">Register</a>
+  </div>
+
+  <!-- Login Form -->
+  <div>
+    <label>User Name:</label>
+    <input type="text" name="User Name" [(ngModel)]="loginRequest.username" class="form-control">
+
+    <label>Password:</label>
+    <input type="password" name="Password" [(ngModel)]="loginRequest.password" class="form-control my-2">
+
+    <button (click)="handleLogin()" class="btn btn-success">Login</button>
+  </div>
+
+</div>

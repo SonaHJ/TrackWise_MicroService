@@ -1,0 +1,14 @@
+<h1>Welcome ...!!</h1>
+
+<div class="container">
+   {{ welcomeMessage }} {{ loginUser }}
+  You can manage your Todos <a routerLink="/trackwise">here</a>
+</div>
+<div class="container">
+  Click here to get a customized welcome message
+  <button (click)="getWelcomeMsg()" class="btn btn-success">Get Welcome</button>
+</div>
+<div *ngIf="welcomeUser" class="container">
+  <h2>Message from BackEnd</h2>
+  {{ welcomeUser }}
+</div>
