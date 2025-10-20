@@ -50,41 +50,88 @@ TrackWise follows a microservices architecture with the following components:
    - Interactive dashboards and reporting
 
 ```mermaid
-graph TD
-    subgraph Frontend
-        UI[TrackWise UI] -->|API Calls| APIGateway
+sequenceDiagram
+    participant UI as TrackWise UI
+    participant G as API Gateway
+    participant US as User Service
+    participant TS as Task Service
+    participant SS as Storage Service
+    participant NS as Notification Service
+    participant E as Eureka Server
+    participant DB_User as User DB (SQL)
+    participant DB_Task as Task DB (H2)
+    participant GCS as Google Cloud Storage
+    participant K as Kafka
+
+    %% Service Registration
+    activate E
+    US->>E: Register Service
+    TS->>E: Register Service
+    SS->>E: Register Service
+    NS->>E: Register Service
+    deactivate E
+
+    %% User Registration Flow
+    UI->>G: POST /api/register (user details)
+    G->>US: Forward registration
+    US->>DB_User: Save user details
+    DB_User-->>US: User created
+    US-->>G: Success response
+    G-->>UI: Registration successful
+
+    %% User Login Flow
+    UI->>G: POST /api/login (credentials)
+    G->>US: Forward login
+    US->>DB_User: Validate credentials
+    alt Valid credentials
+        US->>US: Generate JWT
+        US-->>G: JWT token
+        G-->>UI: Login successful + JWT
+    else Invalid credentials
+        US-->>G: Invalid credentials
+        G-->>UI: Login failed
     end
-    
-    subgraph Backend [Backend Services]
-        APIGateway[API Gateway] -->|Service Discovery| Eureka[Eureka Server]
-        
-        subgraph Core Services
-            UserS[User Service]
-            TaskS[Task Service]
-            StorageS[Storage Service]
-            NotifS[Notification Service]
-        end
-        
-        APIGateway -->|Routes| UserS
-        APIGateway -->|Routes| TaskS
-        APIGateway -->|Routes| StorageS
-        APIGateway -->|Routes| NotifS
-        
-        UserS -->|MongoDB| UserDB[(User DB)]
-        TaskS -->|MongoDB| TaskDB[(Task DB)]
-        StorageS -->|MongoDB| StorageDB[(Storage DB)]
+
+    %% Get Tasks Flow
+    UI->>G: GET /api/tasks (with JWT)
+    G->>US: Validate JWT
+    alt JWT valid
+        G->>TS: Get tasks
+        TS->>DB_Task: Query tasks
+        DB_Task-->>TS: Task list
+        TS-->>G: Task list
+        G-->>UI: Display tasks
+    else JWT invalid
+        G-->>UI: Unauthorized
     end
-    
-    subgraph Infrastructure
-        Eureka
-        UserDB
-        TaskDB
-        StorageDB
+
+    %% Create Task with File Attachment
+    UI->>G: POST /api/tasks (with file + JWT)
+    G->>US: Validate JWT
+    alt JWT valid
+        G->>TS: Create task
+        TS->>SS: Upload file
+        SS->>GCS: Store file
+        GCS-->>SS: File metadata
+        SS-->>TS: File URL
+        TS->>DB_Task: Save task with file URL
+        TS->>K: Publish task_created event
+        K->>NS: Consume task_created
+        NS->>US: Get user details
+        US-->>NS: User emails
+        NS->>NS: Send email notifications
+        DB_Task-->>TS: Task saved
+        TS-->>G: Task created
+        G-->>UI: Task created
+    else JWT invalid
+        G-->>UI: Unauthorized
     end
-    
-    style Frontend fill:#e1f5fe,stroke:#01579b
-    style Backend fill:#e8f5e9,stroke:#2e7d32
-    style Infrastructure fill:#f3e5f5,stroke:#7b1fa2
+
+    %% Service Discovery
+    note over G: For each request:
+    G->>E: Discover service
+    E-->>G: Return service instance
+    G->>Service: Forward request
 ```
 
 ## 🚀 Getting Started
